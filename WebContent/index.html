@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>出張手配システム</title>
+    <link rel="stylesheet" href="pikaday.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main">本文へ移動</a>
+
+    <header class="app-header">
+        <div class="app-header__inner">
+            <div class="brand">
+                <img class="brand__logo" src="images/app-logo.svg" width="36" height="36" alt="">
+                <div class="brand__text">
+                    <span class="brand__name">出張手配システム</span>
+                    <span class="brand__sub">Business Travel Desk</span>
+                </div>
+            </div>
+            <nav class="app-nav" aria-label="メインメニュー">
+                <a class="app-nav__link is-current" href="./" aria-current="page">出張申請</a>
+                <a class="app-nav__link app-nav__link--logout" href="/businesstrip/logout">ログアウト</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="page">
+        <div class="page__head">
+            <h1 class="page__title">出張申請</h1>
+            <p class="page__lead">出張先と期間を選択し、宿泊の空き状況を確認してから申請してください。</p>
+        </div>
+
+        <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+
+        <div class="layout">
+            <section class="card" aria-labelledby="form-title">
+                <h2 class="card__title" id="form-title">申請内容</h2>
+
+                <form id="trip-form" novalidate>
+                    <div class="field">
+                        <label class="field__label" for="destination">出張先<span class="required">必須</span></label>
+                        <div class="select-wrap">
+                            <select id="destination" class="control control--select">
+                                <option value="">選択してください</option>
+                                <optgroup label="欧州">
+                                    <option value="Paris">パリ（フランス）</option>
+                                    <option value="Cork">コーク（アイルランド）</option>
+                                    <option value="Barcelona">バルセロナ（スペイン）</option>
+                                </optgroup>
+                                <optgroup label="北米">
+                                    <option value="Las Vegas">ラスベガス（アメリカ）</option>
+                                    <option value="San Francisco">サンフランシスコ（アメリカ）</option>
+                                    <option value="Miami">マイアミ（アメリカ）</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field-row">
+                        <div class="field">
+                            <label class="field__label" for="date-from">出張開始日<span class="required">必須</span></label>
+                            <input id="date-from" class="control control--date" type="text" readonly
+                                placeholder="日付を選択" autocomplete="off" aria-describedby="date-from-status">
+                            <p id="date-from-status" class="field__status" data-state="idle">日付を選択すると、宿泊の空き状況を確認します。</p>
+                        </div>
+                        <div class="field">
+                            <label class="field__label" for="date-to">出張終了日<span class="required">必須</span></label>
+                            <input id="date-to" class="control control--date" type="text" readonly
+                                placeholder="日付を選択" autocomplete="off" aria-describedby="date-to-status">
+                            <p id="date-to-status" class="field__status" data-state="idle">日付を選択すると、宿泊の空き状況を確認します。</p>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button type="submit" class="btn btn--primary">出張を申請する</button>
+                        <button type="button" id="reset" class="btn">入力をクリア</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="card" aria-labelledby="weather-title">
+                <h2 class="card__title" id="weather-title">出張先の現地状況</h2>
+
+                <div id="weather" class="weather" aria-live="polite">
+                    <p id="weather-empty" class="weather__note">出張先を選択すると、現地の天気・気温などを表示します。</p>
+                    <p id="weather-loading" class="weather__note" hidden>現地状況を取得しています…</p>
+                    <p id="weather-error" class="weather__error" hidden></p>
+
+                    <div id="weather-body" hidden>
+                        <div class="weather__head">
+                            <div>
+                                <p class="weather__place" id="w-place"></p>
+                                <p class="weather__country" id="w-country"></p>
+                            </div>
+                        </div>
+
+                        <div class="weather__now">
+                            <span class="weather__icon"><img id="w-icon" src="images/sunny.svg" alt=""></span>
+                            <div>
+                                <p class="weather__cond" id="w-cond"></p>
+                                <p class="weather__temp"><span id="w-temp-c"></span><span class="unit">℃</span></p>
+                            </div>
+                        </div>
+
+                        <dl class="weather__list">
+                            <div class="weather__row"><dt>体感温度</dt><dd id="w-feels"></dd></div>
+                            <div class="weather__row"><dt>風</dt><dd id="w-wind"></dd></div>
+                            <div class="weather__row"><dt>視程</dt><dd id="w-vis"></dd></div>
+                            <div class="weather__row"><dt>湿度</dt><dd id="w-humidity"></dd></div>
+                        </dl>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <dialog id="confirm" class="dialog" aria-labelledby="confirm-title">
+        <h2 id="confirm-title" class="dialog__title">申請内容の確認</h2>
+        <dl id="confirm-summary" class="summary"></dl>
+        <div class="dialog__actions">
+            <button type="button" id="confirm-cancel" class="btn">戻る</button>
+            <button type="button" id="confirm-ok" class="btn btn--primary">この内容で申請する</button>
+        </div>
+    </dialog>
+
+    <footer class="app-footer">
+        <div class="app-footer__inner">
+            <p>出張手配システム ― 移行検証用サンプルアプリケーション</p>
+            <p>気象データ: Weather Underground（サンプルデータを含む）</p>
+        </div>
+    </footer>
+
+    <script src="lib/pikaday.js"></script>
+    <script src="main.js"></script>
+</body>
+
+</html>
